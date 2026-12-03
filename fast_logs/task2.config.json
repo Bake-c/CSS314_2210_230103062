@@ -1,0 +1,16 @@
+{
+  "accepted_range_s": [
+    3,
+    8
+  ],
+  "available_memory_at_calibration": 3046604800,
+  "base": 327680,
+  "calibration_wall_ns": 4233192700,
+  "maximum_base_for_8_workers": 26181760,
+  "minimum_base_for_caches": 327680,
+  "passes": 40,
+  "profile": "FAST",
+  "run_id": "edede0e4-2841-4257-a65d-e0312a008bab",
+  "target_s": 5,
+  "task": 2
+}

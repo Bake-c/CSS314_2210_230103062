@@ -1,0 +1,13 @@
+{
+  "accepted_range_s": [
+    3,
+    8
+  ],
+  "base": 716,
+  "calibration_wall_ns": 3608820400,
+  "profile": "FAST",
+  "run_id": "edede0e4-2841-4257-a65d-e0312a008bab",
+  "steps": 25,
+  "target_s": 5,
+  "task": 4
+}

@@ -1,0 +1,36 @@
+FAST EXPERIMENT - SHORT CALIBRATION, NO 95-MINUTE MINIMUM
+Run: edede0e4-2841-4257-a65d-e0312a008bab | Windows-10-10.0.26300-SP0 | Python 3.11.5
+Trials: 36 | recorded T_p sum: 179.271s | chronological span: 194.803s
+Median summary; T_p excludes teardown, alpha=(T_setup+T_reduce)/T_p.
+E_weak uses the median p=1 time for the same task and exchange mode.
+Task Mode     p W(p)/W1    T_p(s)    alpha_p     E_weak   S_scaled
+---- ------- -- -------- ---------- ---------- ---------- ----------
+   1 default  1   1.0000      4.259   0.031878   1.000000   1.000000
+   1 default  2   2.0000      4.404   0.032039   0.967012   1.967961
+   1 default  4   4.0000      4.558   0.035704   0.934471   3.892888
+   1 default  8   8.0000      7.154   0.032695   0.595346   7.771136
+   2 default  1   1.0000      3.935   0.035136   1.000000   1.000000
+   2 default  2   2.0000      3.893   0.035444   1.010867   1.964556
+   2 default  4   4.0000      4.076   0.040255   0.965364   3.879236
+   2 default  8   8.0000      6.252   0.039297   0.629463   7.724923
+   3 default  1   1.0000      4.648   0.032037   1.000000   1.000000
+   3 default  2   2.0000      4.924   0.035243   0.943768   1.964757
+   3 default  4   4.0000      5.084   0.045318   0.914211   3.864045
+   3 default  8   8.0000      7.671   0.046632   0.605827   7.673577
+   4 ipc      1   1.0000      3.485   0.041790   1.000000   1.000000
+   4 ipc      2   2.0025      3.819   0.046357   0.912683   1.953643
+   4 ipc      4   4.0028      4.345   0.043636   0.802244   3.869093
+   4 ipc      8   8.0060      6.634   0.041590   0.525390   7.708873
+   4 shared   1   1.0000      3.552   0.037783   1.000000   1.000000
+   4 shared   2   2.0025      3.678   0.040498   0.965731   1.959502
+   4 shared   4   4.0028      4.462   0.038384   0.796202   3.884848
+   4 shared   8   8.0060      6.866   0.035943   0.517418   7.748401
+N-body work ratios count N*(N-1) interactions, including sqrt(p) rounding.
+Per-trial E_weak in JSONL uses the first p=1 trial; this table uses median baselines.
+Task 4: all four IPC/SharedMemory final state SHA-256 pairs MATCH.
+Git: 20 chronological commits spanning 3628641s; per-task raw logs committed in sequence.
+PASS: short calibration, all trial combinations, native telemetry and Git history.
+FAST uses smaller calibrated workloads and does not meet the PDF's original duration targets.
+Telemetry: Windows native CPU times and peak RSS; POSIX ru_nvcsw/ru_nivcsw unavailable (null).
+This Windows run does not include the POSIX context-switch counters named in the PDF.
+Hashes and timestamps detect inconsistencies; they are not proof against a malicious log author.

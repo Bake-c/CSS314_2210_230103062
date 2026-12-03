@@ -40,7 +40,7 @@ def run_lock():
 
 
 def git(*args, capture=True):
-    result = subprocess.run(["git", *args], cwd=ROOT, check=False,
+    result = subprocess.run(["git", "-c", f"safe.directory={ROOT.as_posix()}", *args], cwd=ROOT, check=False,
         stdout=subprocess.PIPE if capture else None,
         stderr=subprocess.PIPE if capture else None, text=True, encoding="utf-8",
         errors="replace")

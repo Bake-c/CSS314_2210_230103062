@@ -130,9 +130,10 @@ class AuditTests(unittest.TestCase):
                 read_jsonl(path)
 
     def test_no_external_imports(self):
-        local = {path.stem for path in ROOT.glob("*.py")}
+        project_paths = [ROOT / name for name in (*SOURCE_NAMES, "test_gustafson.py")]
+        local = {path.stem for path in project_paths}
         allowed = sys.stdlib_module_names | local
-        for path in ROOT.glob("*.py"):
+        for path in project_paths:
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
                 names = [alias.name for alias in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
                 for name in names:

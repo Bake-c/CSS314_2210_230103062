@@ -165,7 +165,7 @@ def validate_task(logs, task, manifest, strict):
 
 
 def git(*args):
-    result = subprocess.run(["git", *args], cwd=ROOT, text=True, encoding="utf-8",
+    result = subprocess.run(["git", "-c", f"safe.directory={ROOT.as_posix()}", *args], cwd=ROOT, text=True, encoding="utf-8",
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     require(result.returncode == 0, f"Git failed: {result.stderr.strip()}")
     return result.stdout

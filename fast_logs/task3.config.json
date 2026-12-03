@@ -1,0 +1,14 @@
+{
+  "accepted_range_s": [
+    3,
+    8
+  ],
+  "base": 10673,
+  "calibration_wall_ns": 4821954000,
+  "maximum_base_for_memory": 669119,
+  "profile": "FAST",
+  "rounds": 1024,
+  "run_id": "edede0e4-2841-4257-a65d-e0312a008bab",
+  "target_s": 5,
+  "task": 3
+}

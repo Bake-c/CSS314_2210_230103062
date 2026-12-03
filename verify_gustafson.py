@@ -152,13 +152,15 @@ def validate_task(logs, task, manifest, strict):
         for row in calibration:
             require(row["kind"] == "calibration" and row["task"] == task and row["p"] == 1,
                     "Invalid calibration record")
-            require(row["run_id"] == manifest["run_id"] and row["profile"] == "FULL" and
+            require(row["run_id"] == manifest["run_id"] and row["profile"] == manifest["profile"] and
                     row["source_hashes"] == manifest["source_hashes"], "Wrong calibration provenance")
             validate_measurement(row, strict)
         accepted = calibration[-1]
         require(accepted["wall_ns"] == config["calibration_wall_ns"] and
                 accepted["workload"]["base"] == config["base"], "Config is not bound to the final calibration")
         lower, upper = {1: (180, 210), 2: (135, 165), 3: (135, 165), 4: (144, 176)}[task]
+        if manifest["profile"] == "FAST":
+            lower, upper = 3, 8
         require(lower <= accepted["wall_ns"] / 1e9 <= upper, "Calibration duration outside target range")
         require(accepted["finished_unix_ns"] <= rows[0]["started_unix_ns"], "Trials precede calibration")
     return rows
@@ -171,12 +173,13 @@ def git(*args):
     return result.stdout
 
 
-def audit_git(logs, tasks):
+def audit_git(logs, tasks, require_runtime=True):
     entries = [line.split("\t") for line in git("log", "--reverse", "--format=%H%x09%ct").splitlines()]
     require(len(entries) >= 6, "Need at least six genuine chronological commits")
     stamps = [int(entry[1]) for entry in entries]
     require(stamps == sorted(stamps), "Git commit timestamps are not chronological")
-    require(stamps[-1] - stamps[0] >= 5700, "Git history does not span 95 minutes")
+    if require_runtime:
+        require(stamps[-1] - stamps[0] >= 5700, "Git history does not span 95 minutes")
     tracked_sources = git("status", "--porcelain", "--", *source_hashes()).strip()
     require(not tracked_sources, "Measured source files have uncommitted changes")
     for task, rows in tasks.items():
@@ -220,9 +223,9 @@ def print_table(tasks):
     print("Per-trial E_weak in JSONL uses the first p=1 trial; this table uses median baselines.")
 
 
-def verify(logs, smoke=False):
+def verify(logs, smoke=False, fast=False):
     manifest = json.loads((logs / "manifest.json").read_text(encoding="utf-8"))
-    require(manifest["profile"] == ("SMOKE" if smoke else "FULL"), "Wrong verification profile")
+    require(manifest["profile"] == ("SMOKE" if smoke else "FAST" if fast else "FULL"), "Wrong verification profile")
     require(manifest["source_hashes"] == source_hashes(), "Sources changed after measurement")
     tasks = {task: validate_task(logs, task, manifest, not smoke) for task in range(1, 5)}
     for task in range(1, 4):
@@ -230,7 +233,8 @@ def verify(logs, smoke=False):
     all_rows = [row for rows in tasks.values() for row in rows]
     total_s = sum(row["wall_ns"] for row in all_rows) / 1e9
     span_s = (all_rows[-1]["finished_unix_ns"] - all_rows[0]["started_unix_ns"]) / 1e9
-    print("SMOKE CORRECTNESS CHECK - NOT A FULL EXPERIMENT" if smoke else "FULL GUSTAFSON EXPERIMENT AUDIT")
+    print("SMOKE CORRECTNESS CHECK - NOT A FULL EXPERIMENT" if smoke else
+          "FAST EXPERIMENT - SHORT CALIBRATION, NO 95-MINUTE MINIMUM" if fast else "FULL GUSTAFSON EXPERIMENT AUDIT")
     print(f"Run: {manifest['run_id']} | {manifest['platform']} | Python {manifest['python']}")
     print(f"Trials: {len(all_rows)} | recorded T_p sum: {total_s:.3f}s | chronological span: {span_s:.3f}s")
     print_table(tasks)
@@ -239,11 +243,15 @@ def verify(logs, smoke=False):
         print("PASS: correctness, telemetry structure, hash chains and workload scaling.")
         print("95-minute runtime, full calibration and Git submission gates were NOT applied.")
     else:
-        require(total_s >= 5700, "Recorded trial execution is below 5,700 seconds (calibration/idle time excluded)")
+        if not fast:
+            require(total_s >= 5700, "Recorded trial execution is below 5,700 seconds (calibration/idle time excluded)")
         require(span_s >= total_s - 1, "Recorded trial times exceed the chronological execution window")
-        count, git_span = audit_git(logs, tasks)
+        count, git_span = audit_git(logs, tasks, require_runtime=not fast)
         print(f"Git: {count} chronological commits spanning {git_span}s; per-task raw logs committed in sequence.")
-        print("PASS: full workloads, calibration, native telemetry, Git history and the 95-minute execution gate.")
+        print("PASS: short calibration, all trial combinations, native telemetry and Git history." if fast else
+              "PASS: full workloads, calibration, native telemetry, Git history and the 95-minute execution gate.")
+        if fast:
+            print("FAST uses smaller calibrated workloads and does not meet the PDF's original duration targets.")
     if manifest["unavailable_counters"]:
         print("Telemetry: Windows native CPU times and peak RSS; POSIX ru_nvcsw/ru_nivcsw unavailable (null).")
         print("This Windows run does not include the POSIX context-switch counters named in the PDF.")
@@ -254,11 +262,14 @@ def verify(logs, smoke=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--fast", action="store_true")
     parser.add_argument("--logs", type=Path)
     args = parser.parse_args(argv)
-    logs = (args.logs or ROOT / ("smoke/logs" if args.smoke else "logs")).resolve()
+    if args.smoke and args.fast:
+        parser.error("Choose --smoke or --fast")
+    logs = (args.logs or ROOT / ("smoke/logs" if args.smoke else "fast_logs" if args.fast else "logs")).resolve()
     try:
-        verify(logs, args.smoke)
+        verify(logs, args.smoke, args.fast)
     except (ValueError, OSError, KeyError, TypeError, StopIteration) as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1

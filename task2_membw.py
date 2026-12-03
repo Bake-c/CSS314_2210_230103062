@@ -77,6 +77,8 @@ def main(argv=None):
     maximum = int(available * 0.55 / (max(COUNTS) * 8)) if available else None
     minimum = max(1 << 20, math.ceil(4 * cache_bytes(2) / 8),
                   math.ceil(2 * cache_bytes(3) / 8))
+    if args.fast:
+        minimum = max(65536, math.ceil(1.25 * cache_bytes(2) / 8))
     config = calibrated_config(args, 2, {"base": 2048}, pilot_n=131072,
         target_s=150, lower_s=135, upper_s=165,
         trial_function=lambda n: run_trial(n, 1), workload_function=workload,

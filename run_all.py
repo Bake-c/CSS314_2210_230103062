@@ -81,21 +81,24 @@ def prepare_git():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true", help="Small Windows/Linux correctness run; no Git commits")
+    parser.add_argument("--fast", action="store_true", help="All trials, short calibration and no 95-minute minimum")
     parser.add_argument("--logs", type=Path)
     options = parser.parse_args(argv)
-    logs = (options.logs or ROOT / ("smoke/logs" if options.smoke else "logs")).resolve()
+    if options.smoke and options.fast:
+        parser.error("Choose --smoke or --fast")
+    logs = (options.logs or ROOT / ("smoke/logs" if options.smoke else "fast_logs" if options.fast else "logs")).resolve()
     if not options.smoke:
         logs.relative_to(ROOT)  # Raw logs must be inside the repository for commits.
     with run_lock():
         if not options.smoke:
             prepare_git()
-        forwarded = ["--logs", str(logs)] + (["--smoke"] if options.smoke else [])
+        forwarded = ["--logs", str(logs)] + (["--smoke"] if options.smoke else ["--fast"] if options.fast else [])
         setup = arguments(1, forwarded)
         if not options.smoke:
             commit_files([logs / "manifest.json"], "Bind run to machine, interpreter and measured source hashes")
         for task, script in enumerate(SCRIPTS, 1):
             print(f"\n=== TASK {task}/4 ({setup.profile}) ===", flush=True)
-            task_flags = ["--ensure-runtime"] if task == 4 and not options.smoke else []
+            task_flags = ["--ensure-runtime"] if task == 4 and not options.smoke and not options.fast else []
             subprocess.run([sys.executable, "-S", "-u", str(ROOT / script), *forwarded, *task_flags],
                            cwd=ROOT, check=True)
             validate_task(logs, task, setup.manifest, strict=not options.smoke)

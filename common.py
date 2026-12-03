@@ -294,13 +294,16 @@ def write_json(path, value):
 def arguments(task, argv=None):
     parser = argparse.ArgumentParser(description=f"Gustafson weak scaling, Task {task}")
     parser.add_argument("--smoke", action="store_true", help="Small correctness run; not a 95-minute experiment")
+    parser.add_argument("--fast", action="store_true", help="Real calibrated trials with a five-second baseline; no 95-minute gate")
     parser.add_argument("--logs", type=Path)
     if task == 4:
         parser.add_argument("--ensure-runtime", action="store_true",
                             help="If needed, add real matched N-body trials to reach 5,700s overall")
     args = parser.parse_args(argv)
-    args.profile = "SMOKE" if args.smoke else "FULL"
-    args.logs = (args.logs or ROOT / ("smoke/logs" if args.smoke else "logs")).resolve()
+    if args.smoke and args.fast:
+        parser.error("Choose --smoke or --fast")
+    args.profile = "SMOKE" if args.smoke else "FAST" if args.fast else "FULL"
+    args.logs = (args.logs or ROOT / ("smoke/logs" if args.smoke else "fast_logs" if args.fast else "logs")).resolve()
     args.logs.mkdir(parents=True, exist_ok=True)
     manifest_path = args.logs / "manifest.json"
     if manifest_path.exists():
@@ -355,6 +358,8 @@ def completed_trials(args, task):
 def calibrated_config(args, task, smoke_config, pilot_n, target_s, lower_s,
                       upper_s, trial_function, workload_function, exponent=1,
                       minimum=1, maximum=None, extra=None):
+    if args.fast:
+        target_s, lower_s, upper_s = 5, 3, 8
     path = args.logs / f"task{task}.config.json"
     if path.exists():
         config = json.loads(path.read_text(encoding="utf-8"))

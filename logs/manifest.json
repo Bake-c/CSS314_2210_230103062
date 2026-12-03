@@ -1,0 +1,28 @@
+{
+  "L2_bytes": 2097152,
+  "L3_bytes": 12582912,
+  "available_memory_bytes": 2800754688,
+  "cpu_affinity": null,
+  "cpu_count": 12,
+  "created_unix_ns": 1796281861816105400,
+  "machine_identity_sha256": "ea69b0b94536838fae97b1489a0169285277b12b7810c1534ad50a23641c87c6",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "profile": "FULL",
+  "python": "3.11.5",
+  "run_id": "70975987-bf19-4048-937f-83f13bb387ef",
+  "schema_version": 1,
+  "source_hashes": {
+    "common.py": "279bb9442bad790128a76a970be1098c149a6a6e6f5b03aa4719eca30842a62c",
+    "run_all.py": "e90c19bbea532039f3e17a149976bb71188874aaf5b9ee14b915896cffcce23d",
+    "task1_mc.py": "fdd2986caf8302de04c404b24b6d67663a02676dd142b6990ac7937c6483aa28",
+    "task2_membw.py": "bd1a804ed52f52e6b7255240c15573dae95c2c099048032a71f739d2cfc532c3",
+    "task3_serial_dom.py": "07227067457f68070821e56aafb9a87c42338844a4894931019292162f16688c",
+    "task4_nbody_weak.py": "bd4a1f11688bdf88c7e18afe8cd6ddd45357e6d7335fe73d102a4cbda626de21",
+    "verify_gustafson.py": "de62e032dad5edb63f8f7ce65a0425c1140933a2274c8182a2360ba5fd685284"
+  },
+  "telemetry_backend": "Windows GetProcessTimes/GetProcessMemoryInfo",
+  "unavailable_counters": [
+    "ru_nvcsw",
+    "ru_nivcsw"
+  ]
+}
